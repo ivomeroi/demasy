@@ -188,6 +188,7 @@
                                                     <i class="fas fa-crosshairs"></i> Calibrar
                                                 </button>
                                                 <small class="calibration-method-note">Calibra cada pareja por turno. Corrige la potencia de ruido por sensor y usa una escala compartida, sin igualar artificialmente ambos lados.</small>
+                                                <button type="button" class="btn-small" id="open-bench-calibration">Calibración de banco</button>
                                             </div>
                                         </div>
                                     </details>
@@ -495,6 +496,19 @@
     <script src="controllers/device-connection-controller.js"></script>
     <script src="controllers/recording-workflow-controller.js"></script>
     <script src="controllers/signal-processing-controller.js"></script>
+    <dialog id="bench-calibration" aria-labelledby="bench-title">
+        <h2 id="bench-title">Calibración de banco</h2>
+        <p>Conecta la misma salida acondicionada del generador a cada sensor por turno.
+            Usa factores actuales de 1,0 y realiza la prueba sin electrodos sobre una persona.</p>
+        <p>Envía el comando por el monitor serie a 115200 baudios cuando termine la cuenta.
+            Luego confirma el envío para iniciar la captura.</p>
+        <p id="bench-instruction" role="status"></p>
+        <output id="bench-timer"></output>
+        <p><button type="button" id="bench-action">Preparar comando</button>
+            <button type="button" id="bench-close">Cerrar</button></p>
+        <pre id="bench-result"></pre>
+    </dialog>
+    <script src="controllers/bench-calibration.js"></script>
     <script src="bootstrap.js"></script>
     <script src="database-init.js"></script>
 </body>

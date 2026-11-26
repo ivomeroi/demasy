@@ -11,6 +11,11 @@
 #define BATTERY_PIN 1
 #define BATTERY_LED_PIN 3
 #define SAMPLE_RATE_HZ 1000
+// Factor relativo obtenido en banco para este sensor. Usar 1.0 durante el ensayo.
+#ifndef SENSOR_GAIN_CORRECTION
+#define SENSOR_GAIN_CORRECTION 1.0f
+#endif
+static_assert(SENSOR_GAIN_CORRECTION > 0.0f, "El factor debe ser positivo");
 #define BLE_RATE_HZ 50
 #define ADC_OVERSAMPLE_COUNT 4
 #define BUFFER_SIZE 256  // 256 ms, igual que 128 muestras a 500 Hz.
@@ -223,8 +228,10 @@ void loop() {
     lastNotifyUs += 1000000UL / BLE_RATE_HZ;
     packet.nodeId = SENSOR_NODE_ID;
     packet.seq++;
-    packet.signal = latestSignal;
-    packet.envelope = latestEnvelope;
+    packet.signal = latestSignal * SENSOR_GAIN_CORRECTION;
+    packet.envelope = (uint16_t)lroundf(
+      fminf(latestEnvelope * SENSOR_GAIN_CORRECTION, 65535.0f)
+    );
     packet.raw = latestRaw;
     packet.flags = latestFlags;
     packet.batteryMv = batteryMv;
