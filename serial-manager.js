@@ -187,6 +187,7 @@ class EMGSerialManager {
             time: sample.time ?? this.time,
             source: 'serial',
             raw: sample.raw,
+            legacy: sample.legacy === true,
             channelSchema: 'flexor-extensor-4ch',
             sensorStatus: sample.sensorStatus || null,
             batteryMv: sample.batteryMv || null,
@@ -250,7 +251,8 @@ class EMGSerialManager {
         const channel = offset => ({
             amplitude: this.toFirmwareSignalValue(values[offset]),
             envelope: this.toFirmwareSignalValue(Math.abs(values[offset + 1])),
-            flags: values[offset + 2] || 0
+            flags: values[offset + 2] || 0,
+            adcRaw: values.length >= 22 ? values[18 + offset / 3] : null
         });
         const batteryMv = values.length >= 17 ? {
             base: values[12],
@@ -278,6 +280,7 @@ class EMGSerialManager {
         const make = value => ({
             amplitude: Number(value?.amplitude || 0),
             envelope: Number(value?.envelope || 0),
+            adcRaw: value?.adcRaw ?? null,
             flags: Number(value?.flags || 0),
             activation: Math.min(1, Math.abs(Number(value?.amplitude || 0)) / 2.5)
         });

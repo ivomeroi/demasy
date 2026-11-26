@@ -488,7 +488,7 @@
     <script src="analysis-manager.js?v=20260929-1"></script>
     <script src="backup-manager.js"></script>
     <script src="emg-simulator.js"></script>
-    <script src="serial-manager.js"></script>
+    <script src="serial-manager.js?v=bench-adc-1"></script>
     <script src="bluetooth-manager.js"></script>
     <script src="ai-assistant.js"></script>
     <script src="app.js?v=bench-gains-1"></script>
@@ -506,6 +506,7 @@
         <label for="bench-sensor">Sensor a medir</label>
         <select id="bench-sensor"></select>
         <output id="bench-timer"></output>
+        <p id="bench-adc">Esperando datos del sensor seleccionado.</p>
         <p><button type="button" id="bench-action">Preparar comando</button>
             <button type="button" id="bench-close">Cerrar</button></p>
         <pre id="bench-result"></pre>
@@ -522,7 +523,7 @@
             </fieldset>
         </form>
     </dialog>
-    <script src="controllers/bench-calibration.js?v=bench-gains-1"></script>
+    <script src="controllers/bench-calibration.js?v=bench-adc-1"></script>
     <script src="bootstrap.js"></script>
     <script src="database-init.js"></script>
 </body>

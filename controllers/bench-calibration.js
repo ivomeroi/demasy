@@ -5,6 +5,7 @@
     const action = document.getElementById('bench-action');
     const result = document.getElementById('bench-result');
     const selector = document.getElementById('bench-sensor');
+    const adcReadout = document.getElementById('bench-adc');
     const gainForm = document.getElementById('bench-gain-form');
     const gainStatus = document.getElementById('bench-gain-status');
     const useResults = document.getElementById('bench-use-results');
@@ -16,6 +17,14 @@
     let sensor = 0;
     let pending = [];
     let step, interval, samples, readyAt, transport, inactiveFrames;
+    let liveMin, liveMax, lastReadoutAt;
+
+    function resetAdcReadout() {
+        liveMin = Infinity;
+        liveMax = -Infinity;
+        lastReadoutAt = -Infinity;
+        adcReadout.textContent = 'Esperando datos del sensor seleccionado.';
+    }
 
     function updateResults() {
         measuredGains.clear();
@@ -122,7 +131,14 @@
                 ? `S${sensor + 1} figura inactivo en la base. Verifica que esté encendido y enviando datos (${values.length}/60 muestras válidas).`
                 : `Se recibieron ${values.length}/60 muestras válidas. Comprueba que la base esté conectada y seleccionada como fuente en vivo.`);
         }
-        if (values.some(sample => sample.flags & 1)) return prepare('Se detectó saturación. Reduce la amplitud y reinicia la prueba.');
+        const clipped = values.filter(sample => sample.flags & 1).length;
+        if (clipped) {
+            const rawValues = values.map(sample => sample.adcRaw).filter(Number.isFinite);
+            const range = rawValues.length
+                ? ` ADC observado: ${Math.min(...rawValues)}–${Math.max(...rawValues)} cuentas.`
+                : ' ADC crudo no disponible.';
+            return prepare(`Saturación con ${commands[step]}: ${clipped}/${values.length} tramas marcadas.${range}`);
+        }
         const sorted = values.map(sample => sample.envelope).sort((a, b) => a - b);
         const median = sorted[Math.floor(sorted.length / 2)];
         if (step > 0 && median <= pending[step - 1]) {
@@ -142,6 +158,7 @@
         samples = null;
         pending = [];
         step = 0;
+        resetAdcReadout();
         prepare(message);
     }
 
@@ -170,6 +187,7 @@
     });
     action.addEventListener('click', () => {
         if (action.textContent === 'Confirmar envío') {
+            resetAdcReadout();
             samples = [];
             inactiveFrames = 0;
             transport = null;
@@ -187,18 +205,35 @@
     });
 
     window.captureBenchCalibrationSample = (data, source) => {
-        if (!dialog.open || !samples || performance.now() < readyAt) return;
+        if (!dialog.open) return;
         if (!['serial', 'bluetooth'].includes(source) || data.legacy) return;
-        transport ??= source;
-        if (transport !== source) return;
+        const now = performance.now();
+        const capturing = samples && now >= readyAt;
         // Older four-channel bases omit the mask. Stimulus levels must still increase.
         if (data.sensorStatus?.[sensor] === false) {
-            inactiveFrames++;
+            if (capturing) inactiveFrames++;
+            adcReadout.textContent = `S${sensor + 1} inactivo según la base.`;
             return;
         }
         const group = sensor < 2 ? 'flexor' : 'extensor';
         const side = sensor % 2 === 0 ? 'left' : 'right';
         const channel = data[group]?.[side];
-        if (Number.isFinite(channel?.envelope)) samples.push(channel);
+        if (!Number.isFinite(channel?.envelope)) return;
+        const raw = channel.adcRaw;
+        if (Number.isFinite(raw)) {
+            liveMin = Math.min(liveMin, raw);
+            liveMax = Math.max(liveMax, raw);
+        }
+        if (now - lastReadoutAt >= 200) {
+            lastReadoutAt = now;
+            const adc = Number.isFinite(raw)
+                ? `ADC ${raw} · mín. ${liveMin} · máx. ${liveMax} cuentas`
+                : 'ADC crudo no disponible con este firmware de base';
+            adcReadout.textContent = `S${sensor + 1} · ${adc} · señal ${channel.amplitude.toFixed(2)} · envolvente ${channel.envelope.toFixed(2)} · ${channel.flags & 1 ? 'saturación' : 'sin saturación en esta trama'}`;
+        }
+        if (capturing) {
+            transport ??= source;
+            if (transport === source) samples.push(channel);
+        }
     };
 })();

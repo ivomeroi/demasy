@@ -835,7 +835,8 @@ void publishFrame() {
       "%.2f,%u,%u,"
       "%.2f,%u,%u,"
       "%.2f,%u,%u,"
-      "%u,%u,%u,%u,%u,%u\n",
+      "%u,%u,%u,%u,%u,%u,"
+      "%u,%u,%u,%u\n",
 
       // SENSOR 1
       channels[0].signal,
@@ -867,7 +868,11 @@ void publishFrame() {
       channels[3].batteryMv,
 
       // Sensores conectados y transmitiendo datos recientes
-      activeSensorMask
+      activeSensorMask,
+      channels[0].raw,
+      channels[1].raw,
+      channels[2].raw,
+      channels[3].raw
     );
 
 
