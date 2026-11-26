@@ -149,6 +149,13 @@ class KinesioEMGApp {
         try {
             appDebug('Initializing database...');
             await this.database.initialize();
+            const savedGains = await this.database.getSetting('benchSensorGains');
+            this.benchSensorGains = Object.fromEntries(
+                Object.keys(this.envelopeDisplay).map(key => {
+                    const gain = savedGains?.[key];
+                    return [key, Number.isFinite(gain) && gain > 0 ? gain : 1];
+                })
+            );
             
             // Initialize patient manager
             this.patientManager = new PatientManager(this.database);

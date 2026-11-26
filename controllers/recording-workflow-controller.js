@@ -535,7 +535,7 @@
                 statistics: this.sessionReview?.statistics || this.analysisService.analyzeSamples(this.sessionData),
                 notes: configuration.notes,
                 configuration,
-                calibration: this.getCalibrationSnapshot(),
+                calibration: this.getCalibrationSnapshot(this.sessionData),
                 source: configuration.source,
                 label: configuration.label
             };
@@ -571,7 +571,7 @@
                 : Math.floor(this.sessionData.length / provider.sampleRate),
             dataPoints: this.sessionData.length,
             stats: provider.getStats(),
-            calibration: this.getCalibrationSnapshot(),
+            calibration: this.getCalibrationSnapshot(this.sessionData),
             patient: this.patientManager?.currentPatient?.name || 'Sin paciente'
         };
 

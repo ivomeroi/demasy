@@ -80,6 +80,7 @@
                 resistance: Number(input.resistance ?? input.configuration?.resistancePercent ?? 50),
                 source: input.source || { type: input.sourceType || 'simulation', provider: 'legacy', scenario: 'unknown', version: 1 },
                 configuration: input.configuration || {},
+                ...(input.calibration ? { calibration: input.calibration } : {}),
                 samples,
                 emgData: samples,
                 statistics: input.statistics || {},

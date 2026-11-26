@@ -315,8 +315,10 @@
         Object.keys(this.envelopeDisplay).forEach(key => this.updateActivityBadge(key, 'uncalibrated'));
     }
 
-    getCalibrationSnapshot() {
-        return Object.fromEntries(Object.entries(this.envelopeDisplay).map(([channel, state]) => [channel, {
+    getCalibrationSnapshot(samples) {
+        return Object.fromEntries(Object.entries(this.envelopeDisplay).map(([channel, state]) => {
+            const [group, side] = channel.split('-');
+            return [channel, {
             calibrated: state.calibrated,
             baseline: state.baseline,
             noiseSigma: state.noiseSigma,
@@ -327,9 +329,12 @@
             baselineValid: state.baselineValid,
             movementValid: state.movementValid,
             comparisonValid: state.comparisonValid,
-            gainApplied: 1,
+            gainApplied: samples
+                ? (samples[0]?.[group]?.[side]?.sensorGain ?? 1)
+                : (['serial', 'bluetooth'].includes(this.signalSource) ? this.benchSensorGains?.[channel] ?? 1 : 1),
             sharedVisualScale: this.chartConfig?.activityVisualGain ?? 1
-        }]));
+            }];
+        }));
     }
 
     createEnvelopeDisplayMap() {
@@ -703,13 +708,16 @@
             ['left', 'right'].forEach(side => {
                 const key = `${group}-${side}`;
                 const original = sample[group][side];
+                const sensorGain = this.benchSensorGains?.[key] ?? 1;
+                const amplitude = original.amplitude * sensorGain;
+                const envelope = original.envelope * sensorGain;
                 const state = this.envelopeDisplay[key];
                 if (this.calibrationInProgress && this.calibrationPhase === 'rest' && (original.flags & 0x01)) {
                     state.calibrationClippedCount++;
                 }
-                const correctedEnvelope = this.smoothEnvelope(key, original.envelope, sample.time);
+                const correctedEnvelope = this.smoothEnvelope(key, envelope, sample.time);
                 if (this.calibrationPhase === 'movement') {
-                    this.captureCalibrationMovement(key, original.amplitude, original.envelope);
+                    this.captureCalibrationMovement(key, amplitude, envelope);
                 }
                 const envelopeReference = Math.max(0, Number(state.smoothed) || 0);
                 const amplitudeFactor = envelopeReference > 0
@@ -719,7 +727,8 @@
                     ...original,
                     rawAmplitude: original.rawAmplitude ?? original.amplitude,
                     rawEnvelope: original.rawEnvelope ?? original.envelope,
-                    amplitude: state.calibrated ? original.amplitude * amplitudeFactor : 0,
+                    sensorGain,
+                    amplitude: state.calibrated ? amplitude * amplitudeFactor : 0,
                     envelope: correctedEnvelope,
                     calibration: state.calibrated ? {
                         baseline: state.baseline,

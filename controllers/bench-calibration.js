@@ -5,6 +5,12 @@
     const action = document.getElementById('bench-action');
     const result = document.getElementById('bench-result');
     const selector = document.getElementById('bench-sensor');
+    const gainForm = document.getElementById('bench-gain-form');
+    const gainStatus = document.getElementById('bench-gain-status');
+    const useResults = document.getElementById('bench-use-results');
+    const gainKeys = ['flexor-left', 'flexor-right', 'extensor-left', 'extensor-right'];
+    const measuredGains = new Map();
+    let savingGains = false;
     const commands = ['R', '1', '2', '3'];
     const measurements = Array.from({ length: 4 }, () => null);
     let sensor = 0;
@@ -12,6 +18,7 @@
     let step, interval, samples, readyAt, transport, inactiveFrames;
 
     function updateResults() {
+        measuredGains.clear();
         selector.replaceChildren(...measurements.map((values, index) => new Option(
             `S${index + 1} · ${values ? 'Medido' : 'Pendiente'}`, index
         )));
@@ -22,9 +29,68 @@
             if (!response[0]) return `S${index + 1}: medido, falta la referencia S1`;
             const ratios = levels.map((level, position) => response[0][position] / level).sort((a, b) => a - b);
             const consistent = ratios[2] / ratios[0] <= 1.15;
+            if (consistent) measuredGains.set(gainKeys[index], ratios[1]);
             return `S${index + 1}: ${consistent ? ratios[1].toFixed(4) : 'sin factor estable'} · ratios ${ratios.map(value => value.toFixed(3)).join(' / ')}`;
         }).join('\n');
+        useResults.disabled = measuredGains.size === 0;
     }
+
+    useResults.addEventListener('click', () => {
+        for (const [key, gain] of measuredGains) {
+            gainForm.elements.namedItem(key).value = String(gain);
+        }
+        gainStatus.textContent = 'Factores medidos cargados. Pulsa Guardar y aplicar para confirmarlos.';
+    });
+
+    gainForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (savingGains) return;
+        const app = window.app;
+        if (!app?.benchSensorGains) {
+            gainStatus.textContent = 'Espera a que termine de cargar la aplicación.';
+            return;
+        }
+        if (app.calibrationInProgress || ['recording', 'paused', 'review'].includes(app.recordingController.state)) {
+            gainStatus.textContent = 'Finaliza la calibración en reposo o guarda o descarta la sesión antes de cambiar los factores.';
+            return;
+        }
+        const gains = {};
+        for (const [index, key] of gainKeys.entries()) {
+            const input = gainForm.elements.namedItem(key);
+            const value = input.value.trim().replace(',', '.');
+            const gain = Number(value);
+            if (!/^\d*(?:\.\d+)?$/.test(value) || !Number.isFinite(gain) || gain <= 0) {
+                gainStatus.textContent = `Ingresa un factor decimal positivo para S${index + 1}.`;
+                input.focus();
+                return;
+            }
+            gains[key] = gain;
+        }
+
+        const fieldset = gainForm.querySelector('fieldset');
+        savingGains = fieldset.disabled = true;
+        try {
+            await app.database.setSetting('benchSensorGains', gains);
+            const changed = gainKeys.some(key => gains[key] !== app.benchSensorGains[key]);
+            app.benchSensorGains = gains;
+            if (changed) {
+                app.resetEnvelopeDisplay();
+                app.pendingChartData = [];
+                app.clearChart();
+                app.updateChartMode();
+                app.diagnosticLog.recordEvent('bench-gains-applied', { gains });
+            }
+            gainStatus.textContent = changed
+                ? 'Factores guardados. Repite la calibración de reposo y movimiento antes de registrar.'
+                : 'Factores guardados.';
+        } catch (error) {
+            gainStatus.textContent = 'No se pudieron guardar los factores. Inténtalo nuevamente.';
+            console.error(error);
+        } finally {
+            savingGains = fieldset.disabled = false;
+            useResults.disabled = measuredGains.size === 0;
+        }
+    });
 
     function prepare(message = '') {
         action.disabled = false;
@@ -84,11 +150,20 @@
         resetCapture();
     });
     document.getElementById('open-bench-calibration').addEventListener('click', () => {
+        for (const key of gainKeys) {
+            gainForm.elements.namedItem(key).value = window.app?.benchSensorGains?.[key] ?? 1;
+        }
+        gainStatus.textContent = '';
         updateResults();
         resetCapture();
         dialog.showModal();
     });
-    document.getElementById('bench-close').addEventListener('click', () => dialog.close());
+    document.getElementById('bench-close').addEventListener('click', () => {
+        if (!savingGains) dialog.close();
+    });
+    dialog.addEventListener('cancel', event => {
+        if (savingGains) event.preventDefault();
+    });
     dialog.addEventListener('close', () => {
         clearInterval(interval);
         samples = null;

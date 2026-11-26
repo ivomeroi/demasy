@@ -476,7 +476,7 @@
     <script src="services/memory-storage-adapter.js"></script>
     <script src="services/replay-signal-source.js"></script>
     <script src="services/session-configuration-service.js"></script>
-    <script src="services/data-normalization-service.js"></script>
+    <script src="services/data-normalization-service.js?v=bench-gains-1"></script>
     <script src="services/session-history-service.js"></script>
     <script src="services/backup-service.js"></script>
     <script src="services/diagnostic-log-service.js"></script>
@@ -491,15 +491,15 @@
     <script src="serial-manager.js"></script>
     <script src="bluetooth-manager.js"></script>
     <script src="ai-assistant.js"></script>
-    <script src="app.js?v=20260930-1"></script>
+    <script src="app.js?v=bench-gains-1"></script>
     <script src="controllers/live-chart-controller.js"></script>
     <script src="controllers/device-connection-controller.js?v=bench-capture-2"></script>
-    <script src="controllers/recording-workflow-controller.js"></script>
-    <script src="controllers/signal-processing-controller.js?v=bench-capture-2"></script>
+    <script src="controllers/recording-workflow-controller.js?v=bench-gains-1"></script>
+    <script src="controllers/signal-processing-controller.js?v=bench-gains-1"></script>
     <dialog id="bench-calibration" aria-labelledby="bench-title">
         <h2 id="bench-title">Calibración de banco</h2>
         <p>Conecta la misma salida acondicionada del generador a cada sensor por turno.
-            Usa factores actuales de 1,0 y realiza la prueba sin electrodos sobre una persona.</p>
+            Deja el factor del firmware en 1,0 y realiza la prueba sin electrodos sobre una persona.</p>
         <p>Envía el comando por el monitor serie a 115200 baudios cuando termine la cuenta.
             Luego confirma el envío para iniciar la captura.</p>
         <p id="bench-instruction" role="status"></p>
@@ -509,8 +509,20 @@
         <p><button type="button" id="bench-action">Preparar comando</button>
             <button type="button" id="bench-close">Cerrar</button></p>
         <pre id="bench-result"></pre>
+        <form id="bench-gain-form">
+            <fieldset>
+                <legend>Factores de corrección en la web</legend>
+                <label>S1 <input name="flexor-left" type="text" inputmode="decimal" required></label>
+                <label>S2 <input name="flexor-right" type="text" inputmode="decimal" required></label>
+                <label>S3 <input name="extensor-left" type="text" inputmode="decimal" required></label>
+                <label>S4 <input name="extensor-right" type="text" inputmode="decimal" required></label>
+                <button id="bench-use-results" type="button">Cargar factores medidos</button>
+                <button type="submit">Guardar y aplicar</button>
+                <p id="bench-gain-status" role="status"></p>
+            </fieldset>
+        </form>
     </dialog>
-    <script src="controllers/bench-calibration.js?v=bench-capture-3"></script>
+    <script src="controllers/bench-calibration.js?v=bench-gains-1"></script>
     <script src="bootstrap.js"></script>
     <script src="database-init.js"></script>
 </body>

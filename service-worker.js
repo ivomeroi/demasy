@@ -1,4 +1,4 @@
-const CACHE_NAME = 'demasy-v1-polish-20';
+const CACHE_NAME = 'demasy-v1-bench-gains-1';
 const APP_SHELL = [
     '/', '/index.html', '/styles/base.css', '/styles/dashboard.css', '/styles/features.css', '/DEMASY-LOGO.jpeg',
     '/vendor/chart.min.js', '/vendor/fontawesome/css/all.min.css',
@@ -9,16 +9,17 @@ const APP_SHELL = [
     '/core/recording-controller.js', '/core/section-router.js',
     '/services/analysis-service.js', '/services/settings-service.js',
     '/services/memory-storage-adapter.js', '/services/replay-signal-source.js',
-    '/services/session-configuration-service.js', '/services/data-normalization-service.js',
+    '/services/session-configuration-service.js', '/services/data-normalization-service.js?v=bench-gains-1',
     '/services/session-history-service.js', '/services/backup-service.js',
     '/services/diagnostic-log-service.js',
     '/services/assistant-service.js', '/services/chat-transcript-service.js',
     '/services/onboarding-tour.js',
     '/database.js', '/patient-manager.js', '/analysis-manager.js', '/backup-manager.js',
     '/emg-simulator.js', '/serial-manager.js', '/bluetooth-manager.js',
-    '/ai-assistant.js', '/app.js',
-    '/controllers/live-chart-controller.js', '/controllers/device-connection-controller.js',
-    '/controllers/recording-workflow-controller.js', '/controllers/signal-processing-controller.js',
+    '/ai-assistant.js', '/app.js?v=bench-gains-1',
+    '/controllers/live-chart-controller.js', '/controllers/device-connection-controller.js?v=bench-capture-2',
+    '/controllers/recording-workflow-controller.js?v=bench-gains-1', '/controllers/signal-processing-controller.js?v=bench-gains-1',
+    '/controllers/bench-calibration.js?v=bench-gains-1',
     '/bootstrap.js', '/database-init.js'
 ];
 
