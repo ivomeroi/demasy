@@ -49,6 +49,7 @@
         appDebug('Setting up ESP32 serial callbacks...');
 
         this.serialManager.onDataUpdate((data) => {
+            if (this.signalSource === 'serial') window.captureBenchCalibrationSample?.(data, 'serial');
             this.latestSensorStatus = data.sensorStatus;
             this.updateSensorConnectionIndicators(data.sensorStatus, data.batteryMv);
             if (!this.isPaused && this.signalSource === 'serial') {
@@ -97,6 +98,7 @@
         appDebug('Setting up ESP32 Bluetooth callbacks...');
 
         this.bluetoothManager.onDataUpdate((data) => {
+            if (this.signalSource === 'bluetooth') window.captureBenchCalibrationSample?.(data, 'bluetooth');
             this.latestSensorStatus = data.sensorStatus;
             this.updateSensorConnectionIndicators(data.sensorStatus, data.batteryMv);
             if (!this.isPaused && this.signalSource === 'bluetooth') {

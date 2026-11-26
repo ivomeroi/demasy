@@ -493,9 +493,9 @@
     <script src="ai-assistant.js"></script>
     <script src="app.js?v=20260930-1"></script>
     <script src="controllers/live-chart-controller.js"></script>
-    <script src="controllers/device-connection-controller.js"></script>
+    <script src="controllers/device-connection-controller.js?v=bench-capture-2"></script>
     <script src="controllers/recording-workflow-controller.js"></script>
-    <script src="controllers/signal-processing-controller.js"></script>
+    <script src="controllers/signal-processing-controller.js?v=bench-capture-2"></script>
     <dialog id="bench-calibration" aria-labelledby="bench-title">
         <h2 id="bench-title">Calibración de banco</h2>
         <p>Conecta la misma salida acondicionada del generador a cada sensor por turno.
@@ -503,12 +503,14 @@
         <p>Envía el comando por el monitor serie a 115200 baudios cuando termine la cuenta.
             Luego confirma el envío para iniciar la captura.</p>
         <p id="bench-instruction" role="status"></p>
+        <label for="bench-sensor">Sensor a medir</label>
+        <select id="bench-sensor"></select>
         <output id="bench-timer"></output>
         <p><button type="button" id="bench-action">Preparar comando</button>
             <button type="button" id="bench-close">Cerrar</button></p>
         <pre id="bench-result"></pre>
     </dialog>
-    <script src="controllers/bench-calibration.js"></script>
+    <script src="controllers/bench-calibration.js?v=bench-capture-3"></script>
     <script src="bootstrap.js"></script>
     <script src="database-init.js"></script>
 </body>

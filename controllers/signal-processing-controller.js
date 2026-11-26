@@ -769,7 +769,6 @@
     ingestSignalData(data) {
         const now = performance.now();
         const rawData = window.EMGChannelContract.normalizeSample(data);
-        window.captureBenchCalibrationSample?.(rawData, this.signalSource);
         data = this.applyCalibrationToSample(rawData);
         this.diagnosticLog.recordSample(rawData, data, {
             source: this.signalSource,
